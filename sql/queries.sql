@@ -56,3 +56,17 @@ SELECT
 FROM transactions
 GROUP BY transaction_month
 ORDER BY transaction_month;
+
+-- Question (e): What percentage of registered users completed at least one transaction?
+
+SELECT
+    COUNT(DISTINCT u.user_id) AS total_registered_users,
+    COUNT(DISTINCT t.user_id) AS transacting_users,
+    ROUND(
+        100.0 * COUNT(DISTINCT t.user_id)
+        / COUNT(DISTINCT u.user_id),
+        2
+    ) AS transaction_conversion_rate
+FROM users u
+LEFT JOIN transactions t
+    ON u.user_id = t.user_id;

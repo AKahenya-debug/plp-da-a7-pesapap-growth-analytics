@@ -125,3 +125,37 @@ SELECT
 FROM rfm_segments
 GROUP BY rfm_segment
 ORDER BY total_customers DESC;
+
+-- Question (g): How does monthly revenue change compared with the previous month?
+
+WITH monthly_revenue AS (
+    SELECT
+        strftime('%Y-%m', txn_date) AS transaction_month,
+        SUM(amount) AS total_revenue
+    FROM transactions
+    GROUP BY transaction_month
+),
+
+revenue_comparison AS (
+    SELECT
+        transaction_month,
+        total_revenue,
+        LAG(total_revenue) OVER (
+            ORDER BY transaction_month
+        ) AS previous_month_revenue
+    FROM monthly_revenue
+)
+
+SELECT
+    transaction_month,
+    total_revenue,
+    previous_month_revenue,
+    total_revenue - previous_month_revenue AS revenue_change,
+    CASE
+        WHEN previous_month_revenue IS NULL THEN 'No Previous Month'
+        WHEN total_revenue > previous_month_revenue THEN 'Growth'
+        WHEN total_revenue < previous_month_revenue THEN 'Decline'
+        ELSE 'No Change'
+    END AS revenue_trend
+FROM revenue_comparison
+ORDER BY transaction_month;

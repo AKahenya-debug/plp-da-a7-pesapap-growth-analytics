@@ -45,3 +45,14 @@ SELECT
 FROM transactions
 GROUP BY product
 ORDER BY total_transaction_value DESC;
+
+-- Question (d): What are the monthly transaction trends?
+
+SELECT
+    strftime('%Y-%m', txn_date) AS transaction_month,
+    COUNT(txn_id) AS total_transactions,
+    SUM(amount) AS total_transaction_value,
+    ROUND(AVG(amount), 2) AS average_transaction_value
+FROM transactions
+GROUP BY transaction_month
+ORDER BY transaction_month;

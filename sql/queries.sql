@@ -1,1 +1,17 @@
--- PesaPap Growth Analytics SQL queries
+
+-- Validation: Check the signup date range and identify dates
+-- outside the expected January-April 2026 period.
+
+SELECT
+    MIN(signup_date) AS earliest_signup,
+    MAX(signup_date) AS latest_signup,
+    COUNT(*) AS total_users,
+    SUM(
+        CASE
+            WHEN signup_date < '2026-01-01'
+              OR signup_date > '2026-04-30'
+            THEN 1
+            ELSE 0
+        END
+    ) AS invalid_signup_dates
+FROM users;

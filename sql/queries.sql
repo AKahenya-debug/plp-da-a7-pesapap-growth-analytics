@@ -196,3 +196,19 @@ SELECT
     END AS engagement_trend
 FROM user_comparison
 ORDER BY transaction_month;
+-- Validation: Identify transactions occurring before a user's signup date.
+
+SELECT
+    COUNT(*) AS total_transactions,
+    SUM(
+        CASE
+            WHEN t.txn_date < u.signup_date THEN 1
+            ELSE 0
+        END
+    ) AS transactions_before_signup,
+    COUNT(DISTINCT CASE
+        WHEN t.txn_date < u.signup_date THEN t.user_id
+    END) AS affected_users
+FROM transactions t
+JOIN users u
+    ON t.user_id = u.user_id;

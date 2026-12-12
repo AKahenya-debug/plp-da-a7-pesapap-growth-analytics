@@ -15,3 +15,13 @@ SELECT
         END
     ) AS invalid_signup_dates
 FROM users;
+
+
+-- Question (a): How many users registered in each county?
+
+SELECT
+    county,
+    COUNT(user_id) AS total_users
+FROM users
+GROUP BY county
+ORDER BY total_users DESC;

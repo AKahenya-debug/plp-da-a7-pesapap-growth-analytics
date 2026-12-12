@@ -70,3 +70,58 @@ SELECT
 FROM users u
 LEFT JOIN transactions t
     ON u.user_id = t.user_id;
+
+-- Question (f): How many customers belong to each RFM segment?
+
+WITH user_rfm AS (
+    SELECT
+        user_id,
+        CAST(
+            julianday((SELECT MAX(txn_date) FROM transactions))
+            - julianday(MAX(txn_date))
+            AS INTEGER
+        ) AS recency,
+        COUNT(txn_id) AS frequency,
+        SUM(amount) AS monetary
+    FROM transactions
+    GROUP BY user_id
+),
+
+rfm_scores AS (
+    SELECT
+        user_id,
+        recency,
+        frequency,
+        monetary,
+        NTILE(4) OVER (ORDER BY recency DESC) AS r_score,
+        NTILE(4) OVER (ORDER BY frequency ASC) AS f_score,
+        NTILE(4) OVER (ORDER BY monetary ASC) AS m_score
+    FROM user_rfm
+),
+
+rfm_segments AS (
+    SELECT
+        user_id,
+        r_score,
+        f_score,
+        m_score,
+        CASE
+            WHEN r_score >= 3 AND f_score >= 3 AND m_score >= 3
+                THEN 'Champions'
+            WHEN r_score >= 3 AND f_score >= 2
+                THEN 'Loyal Customers'
+            WHEN r_score <= 2 AND f_score >= 3
+                THEN 'At Risk'
+            WHEN r_score = 1 AND f_score = 1
+                THEN 'Lost Customers'
+            ELSE 'Potential Customers'
+        END AS rfm_segment
+    FROM rfm_scores
+)
+
+SELECT
+    rfm_segment,
+    COUNT(user_id) AS total_customers
+FROM rfm_segments
+GROUP BY rfm_segment
+ORDER BY total_customers DESC;

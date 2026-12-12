@@ -159,3 +159,40 @@ SELECT
     END AS revenue_trend
 FROM revenue_comparison
 ORDER BY transaction_month;
+
+-- Question (h): How does monthly active-user performance change compared with the previous month?
+
+WITH monthly_active_users AS (
+    SELECT
+        strftime('%Y-%m', txn_date) AS transaction_month,
+        COUNT(DISTINCT user_id) AS active_users
+    FROM transactions
+    GROUP BY transaction_month
+),
+
+user_comparison AS (
+    SELECT
+        transaction_month,
+        active_users,
+        LAG(active_users) OVER (
+            ORDER BY transaction_month
+        ) AS previous_month_active_users
+    FROM monthly_active_users
+)
+
+SELECT
+    transaction_month,
+    active_users,
+    previous_month_active_users,
+    active_users - previous_month_active_users AS user_change,
+    CASE
+        WHEN previous_month_active_users IS NULL
+            THEN 'No Previous Month'
+        WHEN active_users > previous_month_active_users
+            THEN 'Growth'
+        WHEN active_users < previous_month_active_users
+            THEN 'Decline'
+        ELSE 'No Change'
+    END AS engagement_trend
+FROM user_comparison
+ORDER BY transaction_month;

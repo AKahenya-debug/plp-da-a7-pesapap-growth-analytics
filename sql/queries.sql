@@ -25,3 +25,12 @@ SELECT
 FROM users
 GROUP BY county
 ORDER BY total_users DESC;
+
+-- Question (b): Which acquisition channel brings in the most users?
+
+SELECT
+    acquisition_channel,
+    COUNT(user_id) AS total_users
+FROM users
+GROUP BY acquisition_channel
+ORDER BY total_users DESC;
